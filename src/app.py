@@ -86,6 +86,14 @@ if __name__ == "__main__":
 
 		if log.EnableLogFile: lg.info(f"Log recording: {log.log_file}")
 
+		if not envs.offline and (not conf.envs.isDev or os.environ.get('WERKZEUG_RUN_MAIN') == 'true'):
+			try:
+				import imgs
+				lg.info("[model] Ensuring ResNet152 weights are available...")
+				imgs.getModel()
+			except Exception as e:
+				lg.warning(f"[model] Preload failed (will retry on system check): {e}")
+
 		if conf.envs.isDev:
 			import dsh
 			dsh.registerScss()
