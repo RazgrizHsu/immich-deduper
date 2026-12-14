@@ -179,8 +179,12 @@ def model() -> tuple[bool, list[str]]:
 			import imgs
 			imgs.getModel()
 			return True, ['Model weights downloaded successfully']
-		except Exception as e: return False, ['Failed to download model weights', str(e)]
-	except Exception as e: return False, ['Model check failed', str(e)]
+		except Exception as e:
+			lg.error(f"[chk] Failed to download model weights: {e}")
+			return False, ['Failed to download model weights', str(e)]
+	except Exception as e:
+		lg.error(f"[chk] Model check failed: {e}")
+		return False, ['Model check failed', str(e)]
 
 
 def exiftool() -> tuple[bool, list[str]]:
