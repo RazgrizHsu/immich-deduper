@@ -675,6 +675,8 @@ by raz
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
+For local development setup, unit tests, and running the headless E2E test suite, see the [Development & Testing Guide](./docs/development-and-testing.md).
+
 If you find this project helpful, consider buying me a coffee:
 
 [![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/razgrizhsu)

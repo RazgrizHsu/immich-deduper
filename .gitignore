@@ -26,3 +26,4 @@ docs/w
 .env.*
 trace.*
 **/imch/
+tests/e2e/.tmp_immich_data/
