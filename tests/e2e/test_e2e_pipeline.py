@@ -46,6 +46,13 @@ def test_cross_user_detection(e2e_env):
 	db.dto.muod.on = False
 
 	base_asset = db.pics.getById(e2e_env["assets"]["base"])
+	exact_dup_asset = db.pics.getById(e2e_env["assets"]["exact_dup"])
+
+	# Verify exact duplicate matches directly at high threshold (not only transitively via resized_dup).
+	direct_hits = db.vecs.findSimiliar([base_asset.autoId], 0.99)[base_asset.autoId]
+	direct_hit_aids = {h.aid for h in direct_hits if not h.isSelf}
+	assert exact_dup_asset.autoId in direct_hit_aids, "Expected exact duplicate to match directly without hit.score > 1.0 filtering"
+
 	result = db.sim.searchBy(base_asset, _noop_progress, _never_cancel)
 	assert result.groups, "Expected similarity search to find at least one duplicate group"
 

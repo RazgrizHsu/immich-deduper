@@ -380,8 +380,7 @@ def findSimiliar(aids: list[int], thMin: float=0.95, limit=100) -> dict[int, lis
 			infos: list[models.SimInfo] = []
 			for hit in rep.points:
 				hit_aid = int(hit.id)
-				if hit.score <= 1.0 or hit_aid == aid:
-					infos.append(models.SimInfo(hit_aid, hit.score, hit_aid == aid))
+				infos.append(models.SimInfo(hit_aid, min(hit.score, 1.0), hit_aid == aid))
 
 			if not any(i.isSelf for i in infos):
 				lg.warn(f"[vecs:findSimiliar] aid[{aid}] idx desync, repairing...")
@@ -391,8 +390,7 @@ def findSimiliar(aids: list[int], thMin: float=0.95, limit=100) -> dict[int, lis
 					infos = []
 					for hit in reRep.points:
 						hitAid = int(hit.id)
-						if hit.score <= 1.0 or hitAid == aid:
-							infos.append(models.SimInfo(hitAid, hit.score, hitAid == aid))
+						infos.append(models.SimInfo(hitAid, min(hit.score, 1.0), hitAid == aid))
 					if not any(i.isSelf for i in infos):
 						infos.insert(0, models.SimInfo(aid, 1.0, True))
 				else:
