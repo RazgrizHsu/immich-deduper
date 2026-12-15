@@ -1,0 +1,50 @@
+name: E2E Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest requests
+
+      - name: Start disposable test stack
+        run: |
+          mkdir -p tests/e2e/.tmp_immich_data
+          chmod 777 tests/e2e/.tmp_immich_data
+          docker compose -f docker-compose.test.yml up -d --wait
+
+      - name: Run headless E2E tests
+        run: pytest tests/e2e -v
+
+      - name: Print container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.test.yml logs --tail=100
+
+      - name: Tear down disposable test stack
+        if: always()
+        run: docker compose -f docker-compose.test.yml down -v
