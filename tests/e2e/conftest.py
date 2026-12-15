@@ -1,6 +1,7 @@
 import io
 import os
 import shutil
+import subprocess
 import sys
 import time
 import uuid
@@ -199,6 +200,12 @@ def e2e_env(tmp_path_factory):
 
 	_wait_for_thumbnails(token_a, [base_id, unrelated_a_id])
 	_wait_for_thumbnails(token_b, [exact_dup_id, resized_dup_id, unrelated_b_id])
+
+	# On Linux CI, immich-server creates upload dirs as root; make them writable by the host runner for .xmp sidecars.
+	subprocess.run(
+		["docker", "compose", "-f", str(REPO_ROOT / "docker-compose.test.yml"), "exec", "-T", "immich-server", "chmod", "-R", "a+rwX", "/data/upload"],
+		check=False,
+	)
 
 	# Seed metadata on exact_dup (User B): add to album, mark favorite, set rating=5.
 	album_resp = requests.post(
