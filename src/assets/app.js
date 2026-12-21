@@ -115,7 +115,7 @@ function onFetchedChk(loading, data){
 			if (item.key === 'ver') {verItem = item; continue}
 			if (!item.ok && !errK) {
 				errK = item.key
-				errDetail = (item.msg && item.msg[0]) ? item.msg[0] : ''
+				errDetail = (item.msg && item.msg.find(m => m && m.trim() && m.trim() !== '[system]')) || ''
 			}
 
 			let div = sc.querySelector(`.chk-${item.key}`)
