@@ -106,13 +106,17 @@ function onFetchedChk(loading, data){
 	console.info(`[load] check data: ${JSON.stringify(data)}`)
 
 	let errK = false
+	let errDetail = ''
 	let verItem = null
 
 	let sc = document.querySelector('.card-system-cfgs')
 	if (sc) {
 		for ( let item of data){
 			if (item.key === 'ver') {verItem = item; continue}
-			if (!item.ok && !errK) errK = item.key
+			if (!item.ok && !errK) {
+				errK = item.key
+				errDetail = (item.msg && item.msg.find(m => m && m.trim() && m.trim() !== '[system]')) || ''
+			}
 
 			let div = sc.querySelector(`.chk-${item.key}`)
 			if (!div) continue
@@ -177,7 +181,8 @@ function onFetchedChk(loading, data){
 
 				loading.close()
 				notify.erro(`system check failed`)
-				Nfy.error(`[system] check ${errK} failed, please check your environment - ${fmtDate(Date.now())}`)
+				let detailSuffix = errDetail ? ` (${errDetail})` : ''
+				Nfy.error(`[system] check ${errK} failed${detailSuffix}, please check your environment - ${fmtDate(Date.now())}`)
 
 			},
 			(msg) =>{
