@@ -10,6 +10,7 @@ lg = log.get(__name__)
 
 from conf import ks, co
 import db
+import imgs
 from mod import models
 
 
@@ -627,9 +628,9 @@ def renderCpuSettings():
 
 				]),
 				htm.Ul([
-					htm.Li([htm.B("Auto Mode: "), f"Uses {cpuCnt // 2} threads (CPU cores: {cpuCnt})"]),
+					htm.Li([htm.B("Auto Mode: "), f"Uses {imgs.autoWorkers()} threads (CPU cores: {cpuCnt})"]),
 					htm.Li([htm.B("Manual Mode: "), "Manually adjust thread count. More threads may be faster but consume more resources"]),
-					htm.Li([htm.B("Suggested: "), f"For {cpuCnt}-core CPU, recommend {min(cpuCnt // 2, 8)} threads"])
+					htm.Li([htm.B("Suggested: "), f"For {cpuCnt}-core CPU, recommend {min(imgs.autoWorkers(),8)} threads"])
 				])
 			], className="irow"),
 		])

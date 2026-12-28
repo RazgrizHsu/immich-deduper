@@ -58,7 +58,10 @@ def getModel():
 		_model = FeatureExtractor(base_model).to(conf.device).eval()
 	return _model
 
-def getOptimalBatchSize() -> int:
+def autoWorkers()->int:
+	return max(1,multiprocessing.cpu_count() // 2)
+
+def getOptimalBatchSize()->int:
 	import db
 	device_type = conf.device.type
 
@@ -342,9 +345,7 @@ def processVectors(assets: List[models.Asset], photoQ, onUpdate: models.IFnProg,
 			numWorkers = min(db.dto.cpuWorkers, cpuCnt)
 		else:
 			# Auto mode - use existing logic
-			cpuCnt = multiprocessing.cpu_count()
-			if cpuCnt is None: cpuCnt = multiprocessing.cpu_count()
-			numWorkers = min(cpuCnt // 2, cpuCnt)
+			numWorkers=autoWorkers()
 
 	lock = threading.Lock()
 	cntDone = 0
