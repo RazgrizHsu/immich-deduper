@@ -43,18 +43,19 @@ class FeatureExtractor(torch.nn.Module):
 
 
 _model = None
+_modelLock = threading.Lock()
 
 def getModel():
 	global _model
-	if _model is None:
+	with _modelLock:
+		if _model is not None: return _model
+
 		model_dir = os.path.join(envs.ddupData, 'models')
 		os.makedirs(model_dir, exist_ok=True)
 		torch.hub.set_dir(model_dir)
 
 		base_model = resnet152(weights=ResNet152_Weights.DEFAULT)
-		_model = FeatureExtractor(base_model)
-		_model = _model.to(conf.device)
-		_model.eval()
+		_model = FeatureExtractor(base_model).to(conf.device).eval()
 	return _model
 
 def getOptimalBatchSize() -> int:
